@@ -28,13 +28,11 @@ CORS(app, resources={r"/*": {"origins": [
     "chrome-extension://npccnppomjfdohmalokopnkjooindffn" # Allow  Chrome Extension
 ]}})
 
-
 # Configuration
 CACHE_DIR = './cache/TOSCheck'
 os.makedirs(CACHE_DIR, exist_ok=True) # Ensure cache directory exists
 
-# Define the path for the contracts log file, now JSON
-CONTRACTS_FILE = os.path.join(CACHE_DIR, 'contracts.json')
+CONTRACTS_FILE = os.path.join(CACHE_DIR, 'contracts.json') # Define the path for the contracts log file, now JSON
 
 # --- Versioning Configuration ---
 VERSION_FILE = 'version.txt'
@@ -43,7 +41,8 @@ CURRENT_APP_VERSION = "1.0.1.22" # Incremented version number for changing API
 
 # Gemini API Key - Prioritize environment variables.
 GEMINI_API_KEY_EXPLICIT = os.getenv("GEMINI_API_KEY")
-GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent"
+current_model = "gemini-3.1-flash-lite-preview"
+GEMINI_API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{current_model}:generateContent"
 
 # In-memory dictionary to track job statuses for asynchronous tasks
 job_statuses = {}
@@ -116,7 +115,7 @@ def is_safe_url(url):
             except ValueError:
                 # Not a valid IP address, skip
                 continue
-
+                
         return True
 
     except Exception as e:
@@ -752,13 +751,30 @@ def analyze_document_task(url_hash, url, raw_html_input=None, used_raw_html_for_
         proceed_with_llm_based_on_scrape = html_file_size_ok and raw_text_file_size_ok and document_text and not ("Error fetching URL" in document_text or "Could not extract main content" in document_text or "Unsafe URL" in document_text)
 
         # --- Content-based Relevance Check (ONLY TITLE) ---
-        # Keywords that indicate legal/relevant content in the title
-        relevant_title_keywords = ['terms of service', 'privacy policy', 'terms of use', 'legal', 'policy', 'policies', 'conditions', 'license', "agreement", "contract", "agreement", "EULA", "act"]
+        # --- Content-based Relevance Check (Title + Content Fallback) ---
+        # Keywords that indicate legal/relevant content
+        # Expanded list to catch more relevant documents
+        relevant_keywords = [
+            'terms of service', 'privacy policy', 'terms of use', 'legal', 
+            'policy', 'policies', 'conditions', 'license', "agreement", 
+            "contract", "eula", "act", "rights", "conduct", "liability",
+            "disclaimer", "warranty", "copyright", "community guidelines"
+        ]
 
-        # Check title for relevant keywords
+        # Check title OR start of content for relevant keywords
         is_irrelevant = True
-        if page_title and any(keyword in page_title.lower() for keyword in relevant_title_keywords):
+        
+        # 1. Check Title (High confidence)
+        if page_title and any(keyword in page_title.lower() for keyword in relevant_keywords):
             is_irrelevant = False
+            
+        # 2. Check Content (Fallback) - Check the first 2000 characters
+        elif document_text:
+            # Simple check in the beginning of the text which usually contains the title/header
+            text_sample = document_text[:2000].lower()
+            if any(keyword in text_sample for keyword in relevant_keywords):
+                is_irrelevant = False
+        
         # --- End Content-based Relevance Check ---
 
         if not proceed_with_llm_based_on_scrape:
@@ -849,6 +865,8 @@ def analyze_document_task(url_hash, url, raw_html_input=None, used_raw_html_for_
         _log_contract_details(url, page_title, raw_html_input) # Pass raw_html_input directly
 
 
+
+# --- API routes ---
 @app.route('/version', methods=['GET'])
 def get_version():
     """Returns the current version of the app."""
@@ -941,19 +959,21 @@ def index():
     # --- End support for GET /?format=json&url=... ---
     return render_template('index.html', app_version=CURRENT_APP_VERSION)
 
-# New route for the search page
 @app.route('/search')
 def search_page():
     """Renders the search cached websites HTML page."""
     return render_template('search.html', app_version=CURRENT_APP_VERSION)
 
-# New route for the about page
+@app.route('/paste')
+def paste_page():
+    """Renders the paste HTML page."""
+    return render_template('paste.html', app_version=CURRENT_APP_VERSION)
+
 @app.route('/about')
 def about_page():
     """Renders the about HTML page."""
     return render_template('about.html', app_version=CURRENT_APP_VERSION)
 
-# New route for the changelog page
 @app.route('/changelog')
 def changelog_page():
     """Renders the changelog HTML page."""
@@ -1209,6 +1229,7 @@ def search_cached():
     results.sort(key=lambda x: x.get('is_broken', False))
     return jsonify(results)
 
+# --- End API Endpoints ---
 
 if __name__ == '__main__':
     # For local development, you can run: python app.py

@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2L89Q8KBHF"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-2L89Q8KBHF');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Document Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* Base styles for light mode */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            /* light gray */
+            color: #374151;
+            /* gray-800 */
+            transition: background-color 0.3s ease, color 0.3s ease;
+            /* Smooth transition */
+        }
+
+        /* Dark mode styles */
+        html.dark body {
+            background-color: #1a202c;
+            /* dark gray */
+            color: #e2e8f0;
+            /* light gray text */
+        }
+
+        html.dark .bg-white {
+            background-color: #2d3748;
+            /* darker shade for cards */
+        }
+
+        html.dark .shadow-xl {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        html.dark .border-gray-300 {
+            border-color: #4a5568;
+            /* darker border */
+        }
+
+        html.dark .text-gray-900 {
+            color: #e2e8f0;
+            /* light text for titles */
+        }
+
+        html.dark .text-gray-600 {
+            color: #a0aec0;
+            /* lighter gray for muted text */
+        }
+
+        html.dark .text-gray-700 {
+            color: #cbd5e0;
+            /* light gray for subheadings */
+        }
+
+        html.dark .text-gray-800 {
+            color: #e2e8f0;
+            /* light gray for main content */
+        }
+
+        html.dark .bg-gray-50 {
+            background-color: #2c313a;
+            /* darker inner shadow background */
+        }
+
+        html.dark .border-b {
+            border-bottom-color: #4a5568;
+            /* darker border for sections */
+        }
+
+        html.dark .bg-white.p-4.rounded-md {
+            background-color: #2d3748;
+            /* darker background for summary/sharing boxes */
+        }
+
+        html.dark .bg-gray-100 {
+            background-color: #4a5568;
+            /* darker table header */
+        }
+
+        html.dark .border-gray-200 {
+            border-color: #4a5568;
+            /* darker table border */
+        }
+
+        html.dark .text-gray-500 {
+            color: #a0aec0;
+            /* light gray for disclaimers/messages */
+        }
+
+        html.dark .bg-blue-50 {
+            background-color: #3182ce;
+            /* blue-600 */
+            color: #ffffff;
+        }
+
+        html.dark .hover\:bg-blue-100:hover {
+            background-color: #2b6cb0;
+            /* blue-700 */
+        }
+
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #e0e0e0;
+            border-radius: 10px;
+        }
+
+        html.dark ::-webkit-scrollbar-track {
+            background: #374151;
+            /* Dark mode scrollbar track */
+        }
+
+
+        ::-webkit-scrollbar-thumb {
+            background: #a0a0a0;
+            border-radius: 10px;
+        }
+
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #5a6b84;
+            /* Dark mode scrollbar thumb */
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7a7a7a;
+        }
+
+        html.dark ::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+            /* Dark mode scrollbar thumb hover */
+        }
+
+        /* Basic markdown styling for rendered content */
+        .markdown-content ul {
+            list-style-type: disc;
+            padding-left: 20px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        .markdown-content ol {
+            list-style-type: decimal;
+            padding-left: 20px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        .markdown-content strong {
+            font-weight: 700;
+        }
+
+        .markdown-content em {
+            font-style: italic;
+        }
+
+        .markdown-content p {
+            margin-bottom: 8px;
+        }
+
+        /* Style for blockquotes generated from citations */
+        .markdown-content blockquote {
+            border-left: 4px solid #d1d5db;
+            /* gray-300 */
+            margin-left: 0;
+            padding-left: 1rem;
+            color: #4b5563;
+            /* gray-600 */
+            font-style: italic;
+        }
+
+        html.dark .markdown-content blockquote {
+            border-left-color: #606f84;
+            /* Dark mode blockquote border */
+            color: #a0aec0;
+            /* Dark mode blockquote text */
+        }
+
+        /* Accordion styles */
+        .accordion-item {
+            border: 1px solid #e5e7eb; /* gray-200 */
+            border-radius: 0.5rem; /* rounded-lg */
+            margin-bottom: 0.75rem; /* mb-3 */
+            overflow: hidden;
+        }
+
+        html.dark .accordion-item {
+            border-color: #4a5568; /* dark mode border */
+        }
+
+        .accordion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem; /* p-3 p-4 */
+            background-color: #f9fafb; /* gray-50 */
+            cursor: pointer;
+            font-weight: 600; /* font-semibold */
+            color: #374151; /* gray-800 */
+            transition: background-color 0.2s ease;
+        }
+
+        html.dark .accordion-header {
+            background-color: #2d3748; /* dark mode bg */
+            color: #e2e8f0; /* dark mode text */
+        }
+
+        .accordion-header:hover {
+            background-color: #e5e7eb; /* gray-100 */
+        }
+
+        html.dark .accordion-header:hover {
+            background-color: #4a5568; /* dark mode hover bg */
+        }
+
+        .accordion-header.concern {
+            color: #dc2626; /* red-600 */
+        }
+
+        html.dark .accordion-header.concern {
+            color: #f87171; /* red-400 */
+        }
+
+        .accordion-main-content {
+            padding: 0.75rem 1rem;
+            background-color: #ffffff;
+            color: #374151;
+            /* gray-800 */
+        }
+
+        html.dark .accordion-main-content {
+            background-color: #2d3748;
+            color: #e2e8f0;
+        }
+
+        .accordion-citation-content {
+            padding: 0.75rem 1rem; /* p-3 p-4 */
+            background-color: #ffffff; /* white */
+            border-top: 1px solid #e5e7eb; /* gray-200 */
+        }
+
+        html.dark .accordion-citation-content {
+            background-color: #2d3748; /* dark mode bg */
+            border-top-color: #4a5568; /* dark mode border */
+        }
+
+        .accordion-icon {
+            transition: transform 0.2s ease;
+        }
+
+        .accordion-header.active .accordion-icon {
+            transform: rotate(90deg);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl w-full bg-white shadow-xl rounded-xl p-6 sm:p-8 lg:p-10 relative">
+        <!-- Theme Toggle Button -->
+        <button id="themeToggle"
+            class="absolute top-4 right-4 p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-600 transition duration-150 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            <span id="themeIcon">☀️</span>
+        </button>
+
+        <a href="/"
+            class="block text-center no-underline text-gray-900 hover:text-blue-700 dark:text-gray-100 dark:hover:text-blue-500 transition duration-150 ease-in-out">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-6">Legal Document Analyzer</h1>
+        </a>
+        <!-- Updated Navigation Links -->
+        <nav class="mb-8 flex justify-center space-x-8">
+            <div class="relative pb-2">
+                <a href="/" class="text-gray-600 dark:text-gray-300 font-semibold text-lg hover:text-gray-800 dark:hover:text-gray-100">Home</a>
+            </div>
+            <div class="relative pb-2">
+                <a href="/search" class="text-gray-600 dark:text-gray-300 font-semibold text-lg hover:text-gray-800 dark:hover:text-gray-100">Search Cached</a>
+            </div>
+            <div class="relative pb-2">
+                <a href="/paste" class="text-blue-500 dark:text-blue-400 font-semibold text-lg hover:text-blue-700 dark:hover:text-blue-300">Paste HTML</a>
+                <div class="absolute bottom-0 left-0 w-full h-0.5 bg-blue-500 dark:bg-blue-400"></div>
+            </div>
+            <div class="relative pb-2">
+                <a href="/about" class="text-gray-600 dark:text-gray-300 font-semibold text-lg hover:text-gray-800 dark:hover:text-gray-100">About</a>
+            </div>
+            <div class="relative pb-2">
+                <a href="/changelog" class="text-gray-600 dark:text-gray-300 font-semibold text-lg hover:text-gray-800 dark:hover:text-gray-100">Changelog</a>
+            </div>
+        </nav>
+        <p class="text-center text-gray-600 dark:text-gray-400 mb-8 max-w-2xl mx-auto">
+            Paste the raw HTML of a Privacy Policy or Terms of Service document below to get a consumer-friendly summary and insights.
+        </p>
+
+        <div class="flex flex-col gap-4 mb-8">
+            <textarea id="rawHtmlInputTextarea"
+                class="w-full h-64 p-3 border border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg text-sm font-mono resize-y overflow-auto"
+                placeholder="Paste raw HTML content here..."></textarea>
+            <input type="url" id="urlInput" placeholder="Optional: URL of the document for reference (e.g., https://example.com/privacy-policy)"
+                class="w-full p-3 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-blue-500 focus:border-blue-500 shadow-sm transition duration-150 ease-in-out">
+            <button id="analyzeButton"
+                class="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-150 ease-in-out transform hover:scale-105 w-fit self-center mt-2">
+                Analyze Pasted Document
+            </button>
+        </div>
+
+
+        <div id="loadingIndicator" class="hidden text-center my-8">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent mx-auto mb-4">
+            </div>
+            <p class="text-lg text-gray-700 dark:text-gray-300 font-medium" id="loadingMessage">Starting analysis...</p>
+        </div>
+
+        <div id="errorMessage"
+            class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative my-8 dark:bg-red-900 dark:border-red-700 dark:text-red-300"
+            role="alert">
+            <strong class="font-bold">Error!</strong>
+            <span class="block sm:inline" id="errorText">Something went wrong. Please try again.</span>
+        </div>
+
+        <div id="resultsSection" class="hidden bg-gray-50 dark:bg-gray-800 p-6 rounded-lg shadow-inner mt-8">
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 border-b pb-2 dark:border-gray-600">
+                Analysis Results</h2>
+            
+            <!-- Toggle Buttons for Analysis Mode -->
+            <div class="flex justify-center space-x-4 mb-6">
+                <button id="simpleModeBtn"
+                    class="px-5 py-2 rounded-lg font-semibold transition duration-150 ease-in-out bg-blue-600 text-white shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    Simple Mode
+                </button>
+                <button id="advancedModeBtn"
+                    class="px-5 py-2 rounded-lg font-semibold transition duration-150 ease-in-out bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200 shadow-md hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    Advanced Mode
+                </button>
+                <button id="tosTextBtn"
+                    class="px-5 py-2 rounded-lg font-semibold transition duration-150 ease-in-out bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200 shadow-md hover:bg-gray-300 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    TOS Text
+                </button>
+            </div>
+
+            <!-- Simple Mode Results Container -->
+            <div id="simpleResults" class=""> <!-- Removed 'hidden' class to make it default -->
+
+                <!-- Key Points with Citations (Accordion Format) -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Key Points with Citations</h3>
+                    <div id="keyPointsBody" class="space-y-3">
+                        <!-- Key points will be loaded here as accordion items -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No key points identified.</p>
+                    </div>
+                </div>
+
+                <!-- Things the User Should Be Worried About (Accordion Format) -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Things the User Should Be Worried About</h3>
+                    <div id="userConcernsBody" class="space-y-3">
+                        <!-- User concerns will be loaded here as accordion items -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific concerns identified.</p>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Summary of the TOS</h3>
+                    <div id="oneParagraphSummaryResult"
+                        class="markdown-content text-gray-800 dark:text-gray-200 leading-relaxed bg-white dark:bg-gray-700 p-4 rounded-md shadow-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Mode Results Container (Existing Content) -->
+            <div id="advancedResults" class="hidden"> <!-- Added 'hidden' class to make it not default -->
+                <!-- Product/Service Coverage -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Product/Service Coverage</h3>
+                    <div id="productCoverageResult"
+                        class="markdown-content text-gray-800 dark:text-gray-200 leading-relaxed bg-white dark:bg-gray-700 p-4 rounded-md shadow-sm">
+                    </div>
+                </div>
+
+                <!-- Document Last Update Date -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Document Last Update Date
+                    </h3>
+                    <div id="lastUpdateDateResult"
+                        class="markdown-content text-gray-800 dark:text-gray-200 leading-relaxed bg-white dark:bg-gray-700 p-4 rounded-md shadow-sm">
+                    </div>
+                </div>
+
+                <!-- Notification & Liability Before Service Action -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Notification & Liability
+                        Before Service Action</h3>
+                    <div id="notificationLiabilityResult"
+                        class="markdown-content text-gray-800 dark:text-gray-200 leading-relaxed bg-white dark:bg-gray-700 p-4 rounded-md shadow-sm">
+                    </div>
+                </div>
+
+                <!-- Prohibited Actions (User Conduct) - ACCORDION -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Prohibited Actions (User
+                        Conduct)</h3>
+                    <div id="prohibitedActionsContainer" class="space-y-3">
+                        <!-- Prohibited actions will be loaded here as accordion items -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No explicitly prohibited actions listed.</p>
+                    </div>
+                </div>
+
+                <!-- Reasons for Service Termination/Suspension - ACCORDION -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Reasons for Service
+                        Termination/Suspension</h3>
+                    <div id="terminationReasonsContainer" class="space-y-3">
+                        <!-- Termination reasons will be loaded here as accordion items -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific termination reasons found.</p>
+                    </div>
+                </div>
+
+                <!-- Data Protection Measures - ACCORDION -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Data Protection Measures</h3>
+                    <div id="dataProtectionsContainer" class="space-y-3">
+                        <!-- Data protections will be loaded here as accordion items -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific data protection measures mentioned.</p>
+                    </div>
+                </div>
+
+                <!-- Privacy Protections & User Rights - ACCORDION -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Privacy Protections & User
+                        Rights</h3>
+                    <div id="privacyProtectionsContainer" class="space-y-3">
+                        <!-- Privacy protections will be loaded here as accordion items -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific privacy protections or user rights mentioned.</p>
+                    </div>
+                </div>
+
+                <!-- Dispute Resolution & Governing Law - ACCORDION -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Dispute Resolution &
+                        Governing Law</h3>
+                    <div id="disputeResolutionContainer"
+                        class="space-y-3">
+                        <!-- Content will be loaded here as accordion item -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific dispute resolution or governing law information found.</p>
+                    </div>
+                </div>
+
+                <!-- Limitation of Liability - ACCORDION -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Limitation of Liability</h3>
+                    <div id="limitationOfLiabilityContainer"
+                        class="space-y-3">
+                        <!-- Content will be loaded here as accordion item -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific limitation of liability clause found.</p>
+                    </div>
+                </div>
+
+                <!-- Intellectual Property Rights - ACCORDION -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Intellectual Property Rights
+                    </h3>
+                    <div id="intellectualPropertyContainer"
+                        class="space-y-3">
+                        <!-- Content will be loaded here as accordion item -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific intellectual property rights information found.</p>
+                    </div>
+                </div>
+
+                <!-- Changes to Terms - ACCORDION -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Changes to Terms</h3>
+                    <div id="changesToTermsContainer"
+                        class="space-y-3">
+                        <!-- Content will be loaded here as accordion item -->
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific information on changes to terms found.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOS Text Results Container (New) -->
+            <div id="tosTextResults" class="hidden">
+                <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-3">Raw Terms of Service Text</h3>
+                <div id="rawTosTextContent"
+                    class="markdown-content text-gray-800 dark:text-gray-200 leading-relaxed bg-white dark:bg-gray-700 p-4 rounded-md shadow-sm whitespace-pre-wrap overflow-auto max-h-96">
+                    <!-- Raw text will be loaded here -->
+                </div>
+            </div>
+
+            <div class="text-center text-gray-500 dark:text-gray-400 text-sm mt-8 border-t pt-4 dark:border-gray-600">
+                <p>Disclaimer: The analysis provided by this AI is for informational purposes only and does not
+                    constitute legal advice. Always consult with a legal professional for specific legal guidance.</p>
+                <p class="mt-2">App Version: <a href="/changelog" class="text-blue-500 hover:underline dark:text-blue-400" id="appVersionLink"></a></p>
+
+                <script>
+                    fetch('/version')
+                        .then(response => response.json())
+                        .then(data => {
+                            const versionLink = document.getElementById('appVersionLink');
+                            versionLink.textContent = data.version;
+                            versionLink.href = "/changelog";
+                        });
+                </script>
+                <p class="mt-2">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLScd95HsHPg4O2tZRlwBmZcuhsdIXNIVzOBIAjfuHWsnX45DaA/viewform?usp=dialog" target="_blank" class="text-blue-500 hover:underline dark:text-blue-400">
+                    Provide Feedback
+                </a>
+            </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const analyzeButton = document.getElementById('analyzeButton');
+        const rawHtmlInputTextarea = document.getElementById('rawHtmlInputTextarea'); // Renamed and repurposed
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const errorText = document.getElementById('errorText');
+        const resultsSection = document.getElementById('resultsSection');
+
+        // New result elements for comprehensive analysis
+        const productCoverageResult = document.getElementById('productCoverageResult');
+        const lastUpdateDateResult = document.getElementById('lastUpdateDateResult');
+        const notificationLiabilityResult = document.getElementById('notificationLiabilityResult');
+        // Changed from Body to Container for accordion implementation
+        const prohibitedActionsContainer = document.getElementById('prohibitedActionsContainer');
+        const terminationReasonsContainer = document.getElementById('terminationReasonsContainer');
+        const dataProtectionsContainer = document.getElementById('dataProtectionsContainer');
+        const privacyProtectionsContainer = document.getElementById('privacyProtectionsContainer');
+        // New accordion containers for previously plain text sections
+        const disputeResolutionContainer = document.getElementById('disputeResolutionContainer');
+        const limitationOfLiabilityContainer = document.getElementById('limitationOfLiabilityContainer');
+        const intellectualPropertyContainer = document.getElementById('intellectualPropertyContainer');
+        const changesToTermsContainer = document.getElementById('changesToTermsContainer');
+
+        // New elements for simple mode
+        const simpleModeBtn = document.getElementById('simpleModeBtn');
+        const advancedModeBtn = document.getElementById('advancedModeBtn');
+        const simpleResults = document.getElementById('simpleResults');
+        const advancedResults = document.getElementById('advancedResults');
+        const oneParagraphSummaryResult = document.getElementById('oneParagraphSummaryResult');
+        // New container for simple mode (no longer table bodies)
+        const keyPointsContainer = document.getElementById('keyPointsBody'); // Renamed from keyPointsBody to keyPointsContainer for clarity
+        const userConcernsContainer = document.getElementById('userConcernsBody'); // Renamed from userConcernsBody to userConcernsContainer for clarity
+
+        // New elements for TOS Text mode
+        const tosTextBtn = document.getElementById('tosTextBtn'); // New button
+        const tosTextResults = document.getElementById('tosTextResults'); // New content div
+        const rawTosTextContent = document.getElementById('rawTosTextContent'); // Element to display raw text
+
+
+
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        const pollingInterval = 2000; // Poll every 2 seconds
+        let currentJobId = null;
+        let pollingTimer = null;
+
+        // --- Theme Management ---
+        function setCookie(name, value, days) {
+            let expires = "";
+            if (days) {
+                const date = new Date();
+                date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+                expires = "; expires=" + date.toUTCString();
+            }
+            document.cookie = name + "=" + (value || "") + expires + "; path=/; SameSite=Lax";
+        }
+
+        function getCookie(name) {
+            const nameEQ = name + "=";
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+            }
+            return null;
+        }
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                themeIcon.textContent = '🌙'; // Moon icon for dark mode
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIcon.textContent = '☀️'; // Sun icon for light mode
+            }
+            setCookie('theme', theme, 30); // Persist for 30 days
+        }
+
+        // Initialize theme from cookie or system preference
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = getCookie('theme');
+            if (savedTheme) {
+                applyTheme(savedTheme);
+            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                // Default to dark mode if system preference is dark
+                applyTheme('dark');
+            } else {
+                applyTheme('light');
+            }
+        });
+
+        // Toggle theme on button click
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+        });
+        // --- End Theme Management ---
+
+
+        function showLoading(message) {
+            loadingMessage.textContent = message;
+            loadingIndicator.classList.remove('hidden');
+            errorMessage.classList.add('hidden'); // Hide error message
+            resultsSection.classList.add('hidden');
+            analyzeButton.disabled = true;
+            urlInput.disabled = true;
+            rawHtmlInputTextarea.disabled = true; // Disable input during loading
+        }
+
+        function hideLoading() {
+            loadingIndicator.classList.add('hidden');
+            analyzeButton.disabled = false;
+            urlInput.disabled = false;
+            rawHtmlInputTextarea.disabled = false; // Enable input after loading
+        }
+
+        function showError(displayMsg) {
+            errorText.textContent = displayMsg;
+            errorMessage.classList.remove('hidden');
+            resultsSection.classList.add('hidden'); // Ensure results are hidden on error
+            hideLoading();
+            // Set the placeholder text to the error message
+            urlInput.placeholder = displayMsg;
+            rawHtmlInputTextarea.placeholder = displayMsg;
+        }
+
+        // Function to show and pre-fill the raw HTML input textarea upon scraping failure
+        function showScrapingFailureInput(content) {
+            rawHtmlInputTextarea.value = "";
+            rawHtmlInputTextarea.classList.remove('hidden'); // Make it visible
+            rawHtmlInputTextarea.placeholder = content;
+        }
+
+        function clearResults() {
+            // Clear all new result sections
+            productCoverageResult.innerHTML = '';
+            lastUpdateDateResult.innerHTML = '';
+            notificationLiabilityResult.innerHTML = '';
+            // Clear accordion containers
+            prohibitedActionsContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No explicitly prohibited actions listed.</p>';
+            terminationReasonsContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific termination reasons found.</p>';
+            dataProtectionsContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific data protection measures mentioned.</p>';
+            privacyProtectionsContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific privacy protections or user rights mentioned.</p>';
+            disputeResolutionContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific dispute resolution or governing law information found.</p>';
+            limitationOfLiabilityContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific limitation of liability clause found.</p>';
+            intellectualPropertyContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific intellectual property rights information found.</p>';
+            changesToTermsContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific information on changes to terms found.</p>';
+            
+            // Clear simple mode results (now containers)
+            oneParagraphSummaryResult.innerHTML = '';
+            keyPointsContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No key points identified.</p>';
+            userConcernsContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific concerns identified.</p>';
+
+            // Clear TOS Text results
+            rawTosTextContent.textContent = '';
+
+            resultsSection.classList.add('hidden');
+            errorMessage.classList.add('hidden'); // Hide error message
+
+            // Reset placeholders to default
+            urlInput.placeholder = "Optional: URL of the document for reference (e.g., https://example.com/privacy-policy)";
+            rawHtmlInputTextarea.placeholder = "Paste raw HTML content here...";
+        }
+
+        async function fetchAnalysisResult(jobId) {
+            try {
+                const response = await fetch(`/result/${jobId}`);
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    showError(`Failed to retrieve analysis results: ${errorData.error || 'Unknown error.'}`);
+                    return; // Exit function
+                }
+                const result = await response.json();
+
+                // Check for overall error message from the backend (e.g., scraping failure)
+                if (result.error_message_overall) {
+                    showError(result.error_message_overall); // Display general error message
+                    showScrapingFailureInput(result.document_raw_text || result.error_message_overall); // Show and pre-fill textarea
+                    return; // Exit function
+                }
+
+                displayResults(result);
+                toggleAnalysisMode('simple'); // Set default to simple mode after results are displayed
+            } catch (error) {
+                console.error('Error fetching analysis result:', error);
+                showError(`Failed to retrieve analysis results: ${error.message}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function pollJobStatus() {
+            if (!currentJobId) return;
+
+            try {
+                const response = await fetch(`/status/${currentJobId}`);
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `HTTP error! Status: ${response.status}`);
+                }
+                const statusData = await response.json();
+
+                if (statusData.status === 'completed') {
+                    clearInterval(pollingTimer);
+                    await fetchAnalysisResult(currentJobId);
+                } else if (statusData.status === 'failed') {
+                    clearInterval(pollingTimer);
+                    showError(statusData.error || 'Analysis failed unexpectedly.'); // Display general error message
+                    // Attempt to get the full result to pre-fill the textarea if available
+                    fetch(`/result/${currentJobId}`)
+                        .then(res => res.json())
+                        .then(fullResult => {
+                            if (fullResult.document_raw_text) {
+                                showScrapingFailureInput(fullResult.document_raw_text);
+                            } else {
+                                showScrapingFailureInput(statusData.error || 'Analysis failed unexpectedly. No raw content available.');
+                            }
+                        })
+                        .catch(err => {
+                            console.error('Error fetching full result for failed job:', err);
+                            showScrapingFailureInput(statusData.error || 'Analysis failed unexpectedly. No raw content available.');
+                        });
+                    hideLoading();
+                } else {
+                    loadingMessage.textContent = `Status: ${statusData.status.replace(/_/g, ' ')}... (${statusData.progress || 0}%)`;
+                }
+            } catch (error) {
+                clearInterval(pollingTimer);
+                console.error('Error polling job status:', error);
+                showError(`Failed to check analysis status: ${error.message}`);
+                hideLoading();
+            }
+        }
+
+        // Function to toggle between simple, advanced, and TOS Text modes
+        function toggleAnalysisMode(mode) {
+            // Hide all content divs
+            simpleResults.classList.add('hidden');
+            advancedResults.classList.add('hidden');
+            tosTextResults.classList.add('hidden'); // Hide new TOS Text div
+
+            // Reset all button styles
+            simpleModeBtn.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+            simpleModeBtn.classList.add('bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200', 'hover:bg-gray-300', 'dark:hover:bg-gray-600');
+            
+            advancedModeBtn.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+            advancedModeBtn.classList.add('bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200', 'hover:bg-gray-300', 'dark:hover:bg-gray-600');
+
+            tosTextBtn.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700'); // New button
+            tosTextBtn.classList.add('bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200', 'hover:bg-gray-300', 'dark:hover:bg-gray-600'); // New button
+
+            // Show selected content div and apply active button style
+            if (mode === 'simple') {
+                simpleResults.classList.remove('hidden');
+                simpleModeBtn.classList.remove('bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200', 'hover:bg-gray-300', 'dark:hover:bg-gray-600');
+                simpleModeBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+            } else if (mode === 'advanced') {
+                advancedResults.classList.remove('hidden');
+                advancedModeBtn.classList.remove('bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200', 'hover:bg-gray-300', 'dark:hover:bg-gray-600');
+                advancedModeBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+            } else if (mode === 'tos') { // New mode
+                tosTextResults.classList.remove('hidden');
+                tosTextBtn.classList.remove('bg-gray-200', 'text-gray-700', 'dark:bg-gray-700', 'dark:text-gray-200', 'hover:bg-gray-300', 'dark:hover:bg-gray-600');
+                tosTextBtn.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+            }
+        }
+
+        // displayResults now takes the full result object, which includes document_raw_text
+        function displayResults(fullResultData) {
+
+            // Helper to create an accordion item
+            function createAccordionItem(headerContent, citationHtml, headerClass = null) {
+                const accordionItem = document.createElement('div');
+                accordionItem.classList.add('accordion-item');
+
+                const header = document.createElement('div');
+                header.classList.add('accordion-header');
+                if (headerClass) header.classList.add(headerClass);
+                header.innerHTML = `
+                    ${headerContent}
+                    <span class="accordion-icon">▶</span>
+                `;
+                accordionItem.appendChild(header);
+
+                const content = document.createElement('div');
+                content.classList.add('accordion-citation-content', 'hidden', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                content.innerHTML = citationHtml;
+                accordionItem.appendChild(content);
+
+                header.addEventListener('click', () => {
+                    header.classList.toggle('active');
+                    content.classList.toggle('hidden');
+                });
+                return accordionItem;
+            }
+
+            const data = fullResultData.full_analysis; // The LLM analysis part
+            const documentRawText = fullResultData.document_raw_text || '';
+
+            // Hide error message if results are being displayed successfully
+            errorMessage.classList.add('hidden');
+
+
+            // Helper to render citation - now checks if all parts of a combined citation are found
+            const renderCitation = (citation) => {
+                if (!citation || citation === "N/A") {
+                    return ''; // Don't display anything if citation is N/A or empty
+                }
+
+                const citationParts = citation.split(/\(\.\.\.\)|\s\.\.\.\s|\.\.\./).map(part => part.replace(/[*_`]/g, '').trim()).filter(part => part.length > 0);
+                let allPartsFound = true;
+
+                for (const part of citationParts) {
+                    // Check if the part is not empty and is present in the raw document text
+                    if (part && !documentRawText.includes(part)) {
+                        allPartsFound = false;
+                        break;
+                    }
+                }
+                
+                if (allPartsFound) {
+                    return `<p class="mb-2 text-sm text-gray-600 dark:text-gray-400 italic"><strong>Citation:</strong> "${marked.parseInline(citation)}"</p>`;
+                } else {
+                    // Display the generated citation in red italics with a disclaimer
+                    return `<p class="mb-2 text-sm text-red-600 dark:text-red-400 italic"><strong>Citation:</strong> "${marked.parseInline(citation)}" <span class="font-normal">(Citation could not be confirmed in the document.)</span></p>`;
+                }
+            };
+
+            // --- Populate Simple Mode Results ---
+            oneParagraphSummaryResult.innerHTML = (data.one_paragraph_summary && data.one_paragraph_summary !== "N/A")
+                ? marked.parse(data.one_paragraph_summary) // Ensure full markdown parsing for paragraph summary
+                : '<p>No comprehensive summary available.</p>';
+
+            keyPointsContainer.innerHTML = ''; // Clear container
+            if (data.key_points && Array.isArray(data.key_points) && data.key_points.length > 0) {
+                data.key_points.forEach(item => {
+                    if (item.point && item.point !== "N/A") {
+                        const headerContent = `<span class=\"text-base\">${marked.parseInline(item.point || 'N/A')}</span>`;
+                        const citationHtml = renderCitation(item.citation);
+                        const accordionItem = createAccordionItem(headerContent, citationHtml);
+                        keyPointsContainer.appendChild(accordionItem);
+                    }
+                });
+            } else {
+                keyPointsContainer.innerHTML = `<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No key points identified.</p>`;
+            }
+
+            userConcernsContainer.innerHTML = ''; // Clear container
+            if (data.user_concerns && Array.isArray(data.user_concerns) && data.user_concerns.length > 0) {
+                data.user_concerns.forEach(item => {
+                    if (item.point && item.point !== "N/A") {
+                        const headerContent = `<span class=\"text-base font-semibold\">${marked.parseInline(item.point || 'N/A')}</span>`;
+                        const citationHtml = renderCitation(item.citation);
+                        const accordionItem = createAccordionItem(headerContent, citationHtml, 'concern');
+                        userConcernsContainer.appendChild(accordionItem);
+                    }
+                });
+            } else {
+                userConcernsContainer.innerHTML = `<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific concerns identified.</p>`;
+            }
+            // --- End Populate Simple Mode Results ---
+
+
+            // --- Populate Advanced Mode Results ---
+            // 1. Product/Service Coverage
+            productCoverageResult.innerHTML = (data.product_coverage && Array.isArray(data.product_coverage) && data.product_coverage.length > 0)
+                ? marked.parse(data.product_coverage.map(p => `* **${p}**`).join('\n'))
+                : '<p>N/A</p>';
+
+            // 2. Document Last Update Date
+            lastUpdateDateResult.innerHTML = `<p>${data.last_update_date || 'N/A'}</p>`;
+
+            // 3. Notification & Liability Before Service Action
+            if (data.notification_liability_before_action) {
+                let html = `<p class="mb-2"><strong class="font-medium">Commitment Exists:</strong> <span class="${data.notification_liability_before_action.commitment_exists ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">${data.notification_liability_before_action.commitment_exists ? 'Yes' : 'No'}</span></p>`;
+                html += `<p class="mb-2"><strong class="font-medium">Details:</strong> ${marked.parseInline(data.notification_liability_before_action.details || 'N/A')}</p>`;
+                html += renderCitation(data.notification_liability_before_action.citation);
+                notificationLiabilityResult.innerHTML = html;
+            } else {
+                notificationLiabilityResult.innerHTML = '<p>No specific information on notification or liability commitments before service actions.</p>';
+            }
+
+            // 4. Prohibited Actions (User Conduct) - ACCORDION
+            prohibitedActionsContainer.innerHTML = '';
+            if (data.prohibited_actions && Array.isArray(data.prohibited_actions) && data.prohibited_actions.length > 0) {
+                data.prohibited_actions.forEach(item => {
+                    if (item.action && item.action !== "N/A") {
+                        const accordionItem = document.createElement('div');
+                        accordionItem.classList.add('accordion-item');
+
+                        const header = document.createElement('div');
+                        header.classList.add('accordion-header');
+                        header.innerHTML = `
+                            <span class="text-base">${marked.parseInline(item.action || 'N/A')}</span>
+                            <span class="accordion-icon">▶</span>
+                        `;
+                        accordionItem.appendChild(header);
+
+                        const content = document.createElement('div');
+                        content.classList.add('accordion-citation-content', 'hidden', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                        content.innerHTML = renderCitation(item.citation);
+                        accordionItem.appendChild(content);
+
+                        header.addEventListener('click', () => {
+                            header.classList.toggle('active');
+                            content.classList.toggle('hidden');
+                        });
+                        prohibitedActionsContainer.appendChild(accordionItem);
+                    }
+                });
+            } else {
+                prohibitedActionsContainer.innerHTML = `<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No explicitly prohibited actions listed.</p>`;
+            }
+
+            // 5. Reasons for Service Termination/Suspension - ACCORDION
+            terminationReasonsContainer.innerHTML = '';
+            if (data.termination_reasons && Array.isArray(data.termination_reasons) && data.termination_reasons.length > 0) {
+                data.termination_reasons.forEach(item => {
+                    if (item.reason && item.reason !== "N/A") {
+                        const accordionItem = document.createElement('div');
+                        accordionItem.classList.add('accordion-item');
+
+                        const header = document.createElement('div');
+                        header.classList.add('accordion-header');
+                        header.innerHTML = `
+                            <span class="text-base">${marked.parseInline(item.reason || 'N/A')}</span>
+                            <span class="accordion-icon">▶</span>
+                        `;
+                        accordionItem.appendChild(header);
+
+                        const content = document.createElement('div');
+                        content.classList.add('accordion-citation-content', 'hidden', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                        content.innerHTML = renderCitation(item.citation);
+                        accordionItem.appendChild(content);
+
+                        header.addEventListener('click', () => {
+                            header.classList.toggle('active');
+                            content.classList.toggle('hidden');
+                        });
+                        terminationReasonsContainer.appendChild(accordionItem);
+                    }
+                });
+            } else {
+                terminationReasonsContainer.innerHTML = `<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific termination reasons found.</p>`;
+            }
+
+            // 6. Data Protection Measures - ACCORDION
+            dataProtectionsContainer.innerHTML = '';
+            if (data.data_protections && Array.isArray(data.data_protections) && data.data_protections.length > 0) {
+                data.data_protections.forEach(item => {
+                    if (item.protection_type && item.protection_type !== "N/A") {
+                        const accordionItem = document.createElement('div');
+                        accordionItem.classList.add('accordion-item');
+
+                        const header = document.createElement('div');
+                        header.classList.add('accordion-header');
+                        header.innerHTML = `
+                            <span class="text-base">${marked.parseInline(item.protection_type || 'N/A')} - Status: ${item.status || 'N/A'}</span>
+                            <span class="accordion-icon">▶</span>
+                        `;
+                        accordionItem.appendChild(header);
+
+                        const mainContent = document.createElement('div');
+                        mainContent.classList.add('accordion-main-content', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                        mainContent.innerHTML = `<p class="mb-2"><strong class="font-medium">Details:</strong> ${marked.parseInline(item.details || 'N/A')}</p>`;
+                        accordionItem.appendChild(mainContent);
+
+                        const citationContent = document.createElement('div');
+                        citationContent.classList.add('accordion-citation-content', 'hidden', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                        citationContent.innerHTML = renderCitation(item.citation);
+                        accordionItem.appendChild(citationContent);
+
+                        header.addEventListener('click', () => {
+                            header.classList.toggle('active');
+                            citationContent.classList.toggle('hidden');
+                        });
+                        dataProtectionsContainer.appendChild(accordionItem);
+                    }
+                });
+            } else {
+                dataProtectionsContainer.innerHTML = `<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific data protection measures mentioned.</p>`;
+            }
+
+            // 7. Privacy Protections & User Rights - ACCORDION
+            privacyProtectionsContainer.innerHTML = '';
+            if (data.privacy_protections_user_rights && Array.isArray(data.privacy_protections_user_rights) && data.privacy_protections_user_rights.length > 0) {
+                data.privacy_protections_user_rights.forEach(item => {
+                    if (item.right_type && item.right_type !== "N/A") {
+                        const accordionItem = document.createElement('div');
+                        accordionItem.classList.add('accordion-item');
+
+                        const header = document.createElement('div');
+                        header.classList.add('accordion-header');
+                        header.innerHTML = `
+                            <span class="text-base">${marked.parseInline(item.right_type || 'N/A')} - Status: ${item.status || 'N/A'}</span>
+                            <span class="accordion-icon">▶</span>
+                        `;
+                        accordionItem.appendChild(header);
+
+                        const mainContent = document.createElement('div');
+                        mainContent.classList.add('accordion-main-content', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                        mainContent.innerHTML = `<p class="mb-2"><strong class="font-medium">Details:</strong> ${marked.parseInline(item.details || 'N/A')}</p>`;
+                        accordionItem.appendChild(mainContent);
+
+                        const citationContent = document.createElement('div');
+                        citationContent.classList.add('accordion-citation-content', 'hidden', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                        citationContent.innerHTML = renderCitation(item.citation);
+                        accordionItem.appendChild(citationContent);
+
+                        header.addEventListener('click', () => {
+                            header.classList.toggle('active');
+                            citationContent.classList.toggle('hidden');
+                        });
+                        privacyProtectionsContainer.appendChild(accordionItem);
+                    }
+                });
+            } else {
+                privacyProtectionsContainer.innerHTML = `<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific privacy protections or user rights mentioned.</p>`;
+            }
+
+            // 8. Dispute Resolution & Governing Law - ACCORDION
+            disputeResolutionContainer.innerHTML = '';
+            if (data.dispute_resolution) {
+                const accordionItem = document.createElement('div');
+                accordionItem.classList.add('accordion-item');
+
+                const header = document.createElement('div');
+                header.classList.add('accordion-header');
+                header.innerHTML = `
+                    <span class="text-base">Dispute Resolution & Governing Law</span>
+                    <span class="accordion-icon">▶</span>
+                `;
+                accordionItem.appendChild(header);
+
+                const mainContent = document.createElement('div');
+                mainContent.classList.add('accordion-main-content', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                let html = '';
+                if (data.dispute_resolution.method && data.dispute_resolution.method !== "N/A") {
+                    html += `<p class="mb-2"><strong class="font-medium">Method:</strong> ${marked.parseInline(data.dispute_resolution.method)}</p>`;
+                }
+                if (data.dispute_resolution.governing_law && data.dispute_resolution.governing_law !== "N/A") {
+                    html += `<p class="mb-2"><strong class="font-medium">Governing Law:</strong> ${marked.parseInline(data.dispute_resolution.governing_law)}</p>`;
+                }
+                if (data.dispute_resolution.details && data.dispute_resolution.details !== "N/A") {
+                    html += `<p class="mb-2"><strong class="font-medium">Details:</strong> ${marked.parseInline(data.dispute_resolution.details)}</p>`;
+                }
+                mainContent.innerHTML = html || '<p>No specific dispute resolution or governing law information found.</p>';
+                accordionItem.appendChild(mainContent);
+
+                const citationContent = document.createElement('div');
+                citationContent.classList.add('accordion-citation-content', 'hidden', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                citationContent.innerHTML = renderCitation(data.dispute_resolution.citation);
+                accordionItem.appendChild(citationContent);
+
+                header.addEventListener('click', () => {
+                    header.classList.toggle('active');
+                    citationContent.classList.toggle('hidden');
+                });
+                disputeResolutionContainer.appendChild(accordionItem);
+            } else {
+                disputeResolutionContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific dispute resolution or governing law information found.</p>';
+            }
+
+            // 9. Limitation of Liability - ACCORDION
+            limitationOfLiabilityContainer.innerHTML = '';
+            if (data.limitation_of_liability) {
+                const accordionItem = document.createElement('div');
+                accordionItem.classList.add('accordion-item');
+
+                const header = document.createElement('div');
+                header.classList.add('accordion-header');
+                header.innerHTML = `
+                    <span class="text-base">Limitation of Liability - Clause Exists: <span class="${data.limitation_of_liability.exists ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">${data.limitation_of_liability.exists ? 'Yes' : 'No'}</span></span>
+                    <span class="accordion-icon">▶</span>
+                `;
+                accordionItem.appendChild(header);
+
+                const mainContent = document.createElement('div');
+                mainContent.classList.add('accordion-main-content', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                let html = '';
+                if (data.limitation_of_liability.summary && data.limitation_of_liability.summary !== "N/A") {
+                    html += `<p class="mb-2"><strong class="font-medium">Summary:</strong> ${marked.parseInline(data.limitation_of_liability.summary)}</p>`;
+                }
+                mainContent.innerHTML = html || '<p>No specific limitation of liability clause found.</p>';
+                accordionItem.appendChild(mainContent);
+
+                const citationContent = document.createElement('div');
+                citationContent.classList.add('accordion-citation-content', 'hidden', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                citationContent.innerHTML = renderCitation(data.limitation_of_liability.citation);
+                accordionItem.appendChild(citationContent);
+
+                header.addEventListener('click', () => {
+                    header.classList.toggle('active');
+                    citationContent.classList.toggle('hidden');
+                });
+                limitationOfLiabilityContainer.appendChild(accordionItem);
+            } else {
+                limitationOfLiabilityContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific limitation of liability clause found.</p>';
+            }
+
+            // 10. Intellectual Property Rights - ACCORDION
+            intellectualPropertyContainer.innerHTML = '';
+            if (data.intellectual_property) {
+                const accordionItem = document.createElement('div');
+                accordionItem.classList.add('accordion-item');
+
+                const header = document.createElement('div');
+                header.classList.add('accordion-header');
+                header.innerHTML = `
+                    <span class="text-base">Intellectual Property Rights</span>
+                    <span class="accordion-icon">▶</span>
+                `;
+                accordionItem.appendChild(header);
+
+                const mainContent = document.createElement('div');
+                mainContent.classList.add('accordion-main-content', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                let html = '';
+                if (data.intellectual_property.ownership_of_service && data.intellectual_property.ownership_of_service !== "N/A") {
+                    html += `<p class="mb-2"><strong class="font-medium">Ownership of Service IP:</strong> ${marked.parseInline(data.intellectual_property.ownership_of_service)}</p>`;
+                }
+                if (data.intellectual_property.user_content_rights && data.intellectual_property.user_content_rights !== "N/A") {
+                    html += `<p class="mb-2"><strong class="font-medium">User Content Rights:</strong> ${marked.parseInline(data.intellectual_property.user_content_rights)}</p>`;
+                }
+                mainContent.innerHTML = html || '<p>No specific intellectual property rights information found.</p>';
+                accordionItem.appendChild(mainContent);
+
+                const citationContent = document.createElement('div');
+                citationContent.classList.add('accordion-citation-content', 'hidden', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                citationContent.innerHTML = renderCitation(data.intellectual_property.citation);
+                accordionItem.appendChild(citationContent);
+
+                header.addEventListener('click', () => {
+                    header.classList.toggle('active');
+                    citationContent.classList.toggle('hidden');
+                });
+                intellectualPropertyContainer.appendChild(accordionItem);
+            } else {
+                intellectualPropertyContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific intellectual property rights information found.</p>';
+            }
+
+            // 11. Changes to Terms - ACCORDION
+            changesToTermsContainer.innerHTML = '';
+            if (data.changes_to_terms) {
+                const accordionItem = document.createElement('div');
+                accordionItem.classList.add('accordion-item');
+
+                const header = document.createElement('div');
+                header.classList.add('accordion-header');
+                header.innerHTML = `
+                    <span class="text-base">Changes to Terms - User Consent Required: <span class="${data.changes_to_terms.user_consent_required ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">${data.changes_to_terms.user_consent_required ? 'Yes' : 'No'}</span></span>
+                    <span class="accordion-icon">▶</span>
+                `;
+                accordionItem.appendChild(header);
+
+                const mainContent = document.createElement('div');
+                mainContent.classList.add('accordion-main-content', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                let html = '';
+                if (data.changes_to_terms.method && data.changes_to_terms.method !== "N/A") {
+                    html += `<p class="mb-2"><strong class="font-medium">Method:</strong> ${marked.parseInline(data.changes_to_terms.method)}</p>`;
+                }
+                if (data.changes_to_terms.notification_period && data.changes_to_terms.notification_period !== "N/A") {
+                    html += `<p class="mb-2"><strong class="font-medium">Notification Period:</strong> ${marked.parseInline(data.changes_to_terms.notification_period)}</p>`;
+                }
+                mainContent.innerHTML = html || '<p>No specific information on changes to terms found.</p>';
+                accordionItem.appendChild(mainContent);
+
+                const citationContent = document.createElement('div');
+                citationContent.classList.add('accordion-citation-content', 'hidden', 'markdown-content', 'text-gray-700', 'dark:text-gray-300');
+                citationContent.innerHTML = renderCitation(data.changes_to_terms.citation);
+                accordionItem.appendChild(citationContent);
+
+                header.addEventListener('click', () => {
+                    header.classList.toggle('active');
+                    citationContent.classList.toggle('hidden');
+                });
+                changesToTermsContainer.appendChild(accordionItem);
+            } else {
+                changesToTermsContainer.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400 text-center">No specific information on changes to terms found.</p>';
+            }
+            // --- End Populate Advanced Mode Results ---
+
+            // --- Populate TOS Text Results ---
+            if (documentRawText) {
+                rawTosTextContent.textContent = documentRawText; // Use textContent to preserve whitespace and prevent HTML injection
+            } else {
+                rawTosTextContent.textContent = 'No raw Terms of Service text available.';
+            }
+            // --- End Populate TOS Text Results ---
+
+
+            resultsSection.classList.remove('hidden');
+        }
+
+        analyzeButton.addEventListener('click', async () => {
+            const url = urlInput.value.trim();
+            const rawHtmlInput = rawHtmlInputTextarea.value.trim(); // Get content from the new textarea
+
+            clearResults(); // Clear previous results and errors
+            
+            // Check if both URL and raw HTML input are empty
+            if (!url && !rawHtmlInput) {
+                showError('Please enter a URL or paste raw HTML content.');
+                return;
+            }
+
+            // Update URL in browser history (only if URL input is used)
+            if (url) {
+                const newUrl = new URL(window.location.href);
+                newUrl.searchParams.set('url', url);
+                history.pushState({}, '', newUrl);
+            } else {
+                // If only raw HTML is provided, clear URL param from history
+                const newUrl = new URL(window.location.href);
+                newUrl.searchParams.delete('url');
+                history.pushState({}, '', newUrl);
+            }
+
+
+            showLoading('Submitting document for analysis...');
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ url: url, raw_html_input: rawHtmlInput }) // Send raw_html_input
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    // If the response itself is not OK, it's a direct API error from /analyze
+                    showError(data.error || `HTTP error! Status: ${response.status}`);
+                    return;
+                }
+
+                currentJobId = data.job_id;
+
+                if (data.status === 'completed') {
+                    // If analysis was already cached and returned immediately
+                    // Pass the whole result object
+                    displayResults(data.result);
+                    hideLoading();
+                } else {
+                    // Start polling for status updates
+                    pollingTimer = setInterval(pollJobStatus, pollingInterval);
+                    loadingMessage.textContent = 'Analysis started...';
+                    pollJobStatus(); // Initial status check right away
+                }
+
+            } catch (error) {
+                console.error('Error initiating analysis:', error);
+                showError(`Failed to initiate analysis: ${error.message}`);
+                currentJobId = null;
+                if (pollingTimer) {
+                    clearInterval(pollingTimer);
+                }
+            }
+        });
+
+        // Add event listener for 'Enter' key on the URL input
+        urlInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                analyzeButton.click(); // Simulate a click on the analyze button
+            }
+        });
+
+        // Removed the event listener for 'Enter' key on the raw HTML input textarea
+        // Users should be able to type newlines normally. They can click the submit button
+        // when they are ready.
+
+        // Event listeners for mode toggle buttons
+        simpleModeBtn.addEventListener('click', () => toggleAnalysisMode('simple'));
+        advancedModeBtn.addEventListener('click', () => toggleAnalysisMode('advanced'));
+        tosTextBtn.addEventListener('click', () => toggleAnalysisMode('tos')); // New event listener
+
+
+        // New JavaScript for URL parameter handling
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlFromQuery = urlParams.get('url');
+            if (urlFromQuery) {
+                urlInput.value = urlFromQuery;
+                // Automatically trigger analysis if a URL is provided in the query string
+                analyzeButton.click();
+            }
+        });
+    </script>
+</body>
+
+</html>
